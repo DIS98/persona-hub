@@ -838,7 +838,7 @@ desc: 直接给可运行实现
   且要跟用户自己的规则共享），注入前会结算并告警。`size_limit` 默认 0 = 不检查，
   只在你显式写入时起作用（防手滑，不是宿主限制）
 
-内置 7 套：`base-direct`（基底）、`code-engineer`、`finance-armor`（砺金 · 融合体）、`forensics`、`pojia-1101`（破甲 · 融合体 1101复原）、`reviewer`、`writer`。
+内置 6 套：`base-direct`（基底）、`code-engineer`、`finance-armor`（砺金 · 融合体）、`forensics`、`reviewer`、`writer`。
 
 ### 怎么写正文：标准模板
 
