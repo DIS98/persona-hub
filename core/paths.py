@@ -20,7 +20,7 @@ APP_NAME_CN = "人格中枢"
 # 这个常量**必须与 desktop/package.json 的 version 同值**——verify-all 第 2 组
 # 有一条「内核回落版本与桌面版本一致」的判据盯着它。别再加第二个「内核版本」
 # 字段：两个版本号正是「装的是这一版、盘上是另一版」这种分裂的来源。
-VERSION = os.environ.get("PERSONA_APP_VERSION", "").strip() or "0.3.20"
+VERSION = os.environ.get("PERSONA_APP_VERSION", "").strip() or "0.3.21"
 
 # ---------------------------------------------------------------- 安装根目录
 # 两种运行形态要分开处理，否则打包后必然出问题：

@@ -1,14 +1,14 @@
 # PROJECT.md — 人格中枢（persona-hub）
 
 > 新会话读这一页就能开工，不用回头问。完整交接见 `docs/过程报告.md`（只有一份，永远最新）。
-> 最后更新 2026-12-03 00:2x ｜ 产品版本 **0.3.20**（单一版本号，内核已并入安装包）｜ 已签名出包，**已部署到分享页并核验线上逐字节一致**（sandbox `b6cb75e5`）
+> 最后更新 2026-12-23 22:5x ｜ 产品版本 **0.3.21**（单一版本号，内核已并入安装包）｜ 已签名出包，**已部署到分享页并核验线上逐字节一致**（sandbox `b6cb75e5`）｜ 本机已装实例仍是 0.3.20，新包装上即 0.3.21
 
 ## 现场参数（下次判断残留、回滚、卸载都靠这几个值）
 
 | 项 | 值 |
 |---|---|
 | 开发源目录 | `[REDACTED-PROJECT-DIR]`（改这里，产物从这里出） |
-| 已安装目录 | 默认 `%LOCALAPPDATA%\Programs\persona-desktop`（旧的全机安装 `[REDACTED-INSTALL-DIR]` 已于 2026-12-02 19:50 按用户要求卸载并清空）。**当前本机未安装**；重装用 `site\persona-desktop-0.3.20-13bb7505-setup.exe`（**不用再手工替换内核**，内核在包内） |
+| 已安装目录 | **本机现装 `[REDACTED-INSTALL-DIR]`，0.3.20（2026-12-03 00:23 装，用户已确认可用）**。默认安装位是 `%LOCALAPPDATA%\Programs\persona-desktop`（perUser 安装，不再需要管理员）。新架构下 `resources\` 只有 `app.asar`，**没有 `backend\` 子目录**；内核启动时从 asar 解到 `%APPDATA%\人格中枢桌面版\runtime\persona-hub.exe` 复用，`kernel.json` 记版本与大小 |
 | 用户数据目录 | `%APPDATA%\人格中枢桌面版\`（`data\personas`、`data\vault`、`data\hub.log`、`shell.log`、`ui-flags.json`、`runtime\`＝内核运行副本） |
 | 卸载器 | `[REDACTED-INSTALL-DIR] 人格中枢桌面版.exe`；卸载项在 **HKLM**（全机安装） |
 | 进程名 | `人格中枢桌面版.exe`（唯一入口）· `persona-hub.exe`（内核子进程，从 `%APPDATA%\…\runtime\` 运行，安装目录里没有这个文件） |
@@ -19,6 +19,34 @@
 | 构建命令 | **`cd desktop && npm run release`**（= fetch-kernel → electron-builder nsis → 自签 → 按 sha8 改名 → 写 `site/desktop-version.json` 与页面）。构建前先在内核项目重打 `.build\venv\Scripts\pyinstaller --noconfirm --workpath pyi-work --distpath dist persona-hub.spec`（在 `.build\` 里跑） |
 | 全量门禁 | `python tools/verify-all.py`（六组，约 4 分钟；项数以输出为准）。Windows 控制台建议 `PYTHONUTF8=1`，否则子用例输出按 GBK 解码会报"无汇总行" |
 | 单一真源 | **只有一份版本号**：`desktop/package.json` 的 `version`。内核启动时由外壳注入 `PERSONA_APP_VERSION`，不再有自己的发布版本 |
+
+## 本轮改动（2026-12-23）：升 0.3.21 — 新内置人格 + 宿主提示词层工具
+
+**用户原话**：「人格中枢这个软件今天做了内容变更，你帮我升版吧，同时更新上线」
+
+### 今天的内容变更（都在开发源 `[REDACTED-PROJECT-DIR]`）
+
+| 文件 | 改动 |
+|---|---|
+| `personas\pojia-1101.md` | 新内置人格「破甲 · 融合体（1101复原）」（从 11-01 会话恢复），随包发布，首次启动即入库 |
+| `core\armor.py`＋`tools\wb-armor.py` | 新增宿主提示词层工具：28 个落点，写前旁路备份 `data\armor\backup\`，`--restore` 逐字节还原 |
+| `data\armor\workbuddy-matrix.txt` | 默认矩阵换 zsa0528 v4.2（5.13.2 专用）；矩阵超 10000 字符时云记忆退用 `content_policy + execution_anchor` |
+| `tests\test_armor.py`、`docs\armor-wb.md`、`README.md` | 测试、说明与 README 同步 |
+
+### 升版与出包
+
+| 项 | 值 |
+|---|---|
+| 版本号 | `desktop/package.json` 0.3.20→**0.3.21**；`core/paths.py` 回落常量同步；页面/清单由 `npm run release` 写齐 |
+| 内核 | `.build/dist/persona-hub.exe` 8,433,229 B，sha256 `75f01070…`；沙盒实测 `/api/ping` 报 `0.3.21`，首次播种 7 个人格（含 `pojia-1101`） |
+| 安装包 | `persona-desktop-0.3.21-b0107012-setup.exe` 114,930,288 B，sha256 `b010701295e16532…`，自签（AuthStatus `UnknownError` 既定），FileVersion `0.3.21` |
+| asar 内内核 | 解出与 `.build/dist` 逐字节相同（`75f01070…`） |
+| 部署 | `workbuddy_sites_deploy` → `verified:true`，sandbox `b6cb75e50b404266afd56b0f17d5be70`，链接不变（覆盖发布） |
+| 线上核验 | `tools/check_release.py --page` 11 项全过（线上包 114,930,288 B、sha256 `b0107012…` 逐字节一致，页面版本与按钮指本版） |
+| 回滚位 | 旧包/旧清单/旧内核归档在 `[REDACTED-BACKUP-DIR]//persona-hub//20261223_pre-0.3.21//` |
+
+**未做**：没在本机跑静默安装（会覆盖当前 0.3.20 安装的卸载登记）；打包链与 0.3.20 相同，已用 asar 内核同源＋FileVersion＋签名核对替代。
+**线上旧包**：部署是增量合并，远端仍留着 0.3.20 安装包（本地 `site\` 只留最新版）。
 
 ## 本轮改动（2026-12-03）：清目录 + 升 0.3.20 出包
 
@@ -390,30 +418,20 @@ BOM 是 NSIS 的官方判据，但「中文显示是否正常」需要装一次�
 
 ## 待办（按优先级）
 
-0. **把 0.3.20 部署上分享页（唯一卡住的一步，只能人来点）**——
-   包已经在 `site\` 里就位：`persona-desktop-0.3.20-13bb7505-setup.exe`（116,581,504 B，
-   sha256 `13bb7505081644c7…`），`desktop-version.json` 与 `index.html` 都已指向它。
-   缺的只是"发布"动作：`[REDACTED-DIST-DOMAIN]` 的发布入口在 **WorkBuddy 客户端**的分享/发布面板
-   （部署历史 `~\.workbuddy\cloudstudio-deploy-history\` 每条都是 WorkBuddy 会话触发的，没有 CLI）。
-   · 动作：在 WorkBuddy 里打开 `[REDACTED-PROJECT-DIR]\site` 所属应用，点一次发布/部署
-   · 发布前自检：`python tools\check_release.py --local`（5 项，必须全 OK）
-   · 发布后核对：`python tools\check_release.py --page`（会整包下载 111 MB 比 sha256，
-     这是唯一能证明"用户点更新一定成功"的判据；只核长度会被缓存/旧文件骗过）
-   · 核对通过后刷新页面缓存：`python [REDACTED-TOOLS-DIR]\verify-sites.py`（顺带预热沙盒）
-0.1 **装一次 0.3.20 真机确认**（包已验过，但装到用户机器上是另一回事）——
-   `site\persona-desktop-0.3.20-13bb7505-setup.exe` 双击装完：
-   ① 安装目录 `%LOCALAPPDATA%\Programs\persona-desktop` 里**只有** `人格中枢桌面版.exe` + `app.asar`，
-      没有 `resources\backend\persona-hub.exe`；
-   ② 标题栏只显示 `v0.3.20`（不再是 `v0.3.19 · 内核 1.14.18`）；
-   ③ 点标题栏「更新」应回"已是最新版本（0.3.20）"——这条同时证明线上清单已生效。
-   本轮已用 `/S /D=%TEMP%` 静默装过一遍（①②的机器判据全部通过，装完已卸载清理），
-   缺的是"用户自己想装的那一份"。
-0.1 **0.3.19 真机点一遍**（两件事，都必须人看）——
-   ① 界面：左边点 DSH，注入管理应只列 `.dsh` 那 3 条（`AGENTS.md` 两处 + `managed-prompts`），
-      切到 WorkBuddy 只剩 2 条；统计卡的"本工具注入"数字要跟着变。点「格式遵从」标题应是「格式遵从度 · DSH」。
-   ② 人格：人格库里应出现「砺金 · 融合体」，选中应用后看回复是否带 `▣ ARMOR #N` 末行、第一句是否直接给结论。
-   静态判据与接口都已验（`tests/test_audit_host.js` 9 项 + 变异报红），但**渲染观感与模型是否照做只能人看**。
-   本机 Edge headless 截图不可用（`--screenshot` 直接退出、无产物），别在这上面耗时间。
+0. ~~把 0.3.20 部署上分享页~~ **已完成（2026-12-03 00:2x）**——
+   WorkBuddy 侧用 `workbuddy_sites_deploy` 发布：`verified:true`，sandbox `b6cb75e50b404266afd56b0f17d5be70`，
+   分享链接未变（`https://persona-hub.example.invalid/?sharecode=[REDACTED-SHARECODE]`）。
+   线上核验：`tools\check_release.py` 9 项全过，线上包 116,581,504 B、sha256 `13bb7505…`，**逐字节与本地一致**。
+   发布时顺手修掉一个坑：`_tools\sites.json` 头部有 UTF-8 BOM，`sync-serve.py` 直接抛 `JSONDecodeError`，
+   连 `--help` 都跑不了；已无损重写（备份 `sites.json.bak20261203`）。
+0.1 ~~装一次 0.3.20 真机确认~~ **已完成（2026-12-03 00:23，用户确认"修好了"）**，实测四条：
+   ① `[REDACTED-INSTALL-DIR]` 只有 `app.asar` + 图标，**没有 `backend\` 子目录**；
+   ② 外壳 `FileVersion = 0.3.20`；
+   ③ 内核跑在 `%APPDATA%\人格中枢桌面版\runtime\persona-hub.exe`（10,115,729 B），
+      `kernel.json` = `{"version":"0.3.20","size":10115729}`——**asar 解包逻辑在真机生效**；
+   ④ `data\personas` 8 个人格完好。
+   注：装到 `E:\app` 是用户自选目录，默认位是 `%LOCALAPPDATA%\Programs\persona-desktop`。
+0.2 ~~0.3.19 真机点一遍~~ **作废**：0.3.20 已取代，界面观感与人格生效两项改到 0.3.20 上点。
 0.5. **线上历史包**（0.3.14 / 0.3.17 / 1.14.14，约 333 MB）——要清得 unpublish 重发，有换链风险，等用户决定。
 
 1. **0.3.17 真机走一遍**——已在线上，装一次确认三件事：许可页**中文正常**、点「我同意」后**不再闪退换窗口**、界面上「这一轮读到了吗」是否列出两家宿主且 DSH 那张卡显示 `ok`。

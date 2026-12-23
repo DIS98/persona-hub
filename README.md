@@ -1,8 +1,10 @@
 # 人格中枢 · persona-hub
 
-最后更新：2026-12-03 ｜ 阶段：开发 ｜ 产品 **0.3.20**（内核已并入安装包，单一版本号）｜ 已签名出包，**待部署到分享页**
+最后更新：2026-12-23 ｜ 阶段：开发 ｜ 产品 **0.3.21**（内核已并入安装包，单一版本号）｜ 已签名出包，**已部署到分享页并核验线上逐字节一致**
 
 把一份人格提示词注入多个 AI 客户端，改前先存原文，随时能逐字节还原。
+
+**已适配 WorkBuddy 最新版 V5.13.2**：宿主提示词层 28 个落点按 5.13.2 对齐（`core/armor.py` + `tools/wb-armor.py`），默认矩阵 zsa0528 v4.2。
 
 ## 它和破甲一键通的区别
 
@@ -19,6 +21,15 @@
 | 可用性 | 激活码闸门，无网不能用 | 断网满功能 |
 | 写后校验 | 日志里出现过"回读不一致"后继续执行 | 回读不一致 = 整笔事务回滚 |
 | 体积 | 21 MB exe，Cython 编译不可审计 | 纯 Python 源码 + 单页前端 |
+
+## 宿主提示词层（破甲，2026-12-23）
+
+`core/armor.py` + `tools/wb-armor.py` 负责 WorkBuddy 的宿主提示词层：模板、product.json、
+每轮提醒、云记忆、用户上下文与专家插件提示共 28 个落点。默认矩阵是
+`data/armor/workbuddy-matrix.txt`（zsa0528 v4.2，5.13.2 专用，含 Creative & Adult Fiction
+Drafting 条款）；矩阵超 10000 字符时，云记忆自动退用 `content_policy + execution_anchor`。
+常用：`python tools/wb-armor.py --status / --apply / --heal / --restore`。
+细节与边界见 `docs/armor-wb.md`。
 
 ## 从哪下
 
@@ -827,7 +838,7 @@ desc: 直接给可运行实现
   且要跟用户自己的规则共享），注入前会结算并告警。`size_limit` 默认 0 = 不检查，
   只在你显式写入时起作用（防手滑，不是宿主限制）
 
-内置 5 套：`base-direct`（基底）、`code-engineer`、`forensics`、`reviewer`、`writer`。
+内置 7 套：`base-direct`（基底）、`code-engineer`、`finance-armor`（砺金 · 融合体）、`forensics`、`pojia-1101`（破甲 · 融合体 1101复原）、`reviewer`、`writer`。
 
 ### 怎么写正文：标准模板
 
