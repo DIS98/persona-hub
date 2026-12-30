@@ -1,6 +1,6 @@
 # 变更记录（CHANGELOG）
 
-> 产品版本号以 `desktop/package.json` 为唯一真源。更早的历史见 `docs/过程报告.md`。
+> 产品版本号以 `desktop/package.json` 为唯一真源。
 
 ## 0.3.22 — 2026-12-30
 
