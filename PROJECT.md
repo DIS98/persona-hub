@@ -1,7 +1,7 @@
 # PROJECT.md — 人格中枢（persona-hub）
 
 > 新会话读这一页就能开工，不用回头问。完整交接见 `docs/过程报告.md`（只有一份，永远最新）。
-> 最后更新 2026-12-23 22:5x ｜ 产品版本 **0.3.21**（单一版本号，内核已并入安装包）｜ 已签名出包，**已部署到分享页并核验线上逐字节一致**（sandbox `b6cb75e5`）｜ 当前线上包 `persona-desktop-0.3.21-8466dfb4-setup.exe`（同版重打，已移除内置 pojia-1101）｜ 本机已装实例仍是 0.3.20，新包装上即 0.3.21
+> 最后更新 2026-12-30 13:00 ｜ 产品版本 **0.3.22**（单一版本号，内核已并入安装包）｜ 已签名出包并通过本地自检（`check_release --local` 5/5、打包契约 0 失败 / 3 警告）｜ 本版包 `persona-desktop-0.3.22-84cc77e3-setup.exe`（114,938,080 B，sha256 `84cc77e3…`）｜ **分享页 0.3.22 待交付码头部署，线上仍为 0.3.21** ｜ 本机已装实例仍是 0.3.21（runtime 内核已是含 armor 自愈的 12-30 构建）
 
 ## 现场参数（下次判断残留、回滚、卸载都靠这几个值）
 
@@ -19,6 +19,42 @@
 | 构建命令 | **`cd desktop && npm run release`**（= fetch-kernel → electron-builder nsis → 自签 → 按 sha8 改名 → 写 `site/desktop-version.json` 与页面）。构建前先在内核项目重打 `.build\venv\Scripts\pyinstaller --noconfirm --workpath pyi-work --distpath dist persona-hub.spec`（在 `.build\` 里跑） |
 | 全量门禁 | `python tools/verify-all.py`（六组，约 4 分钟；项数以输出为准）。Windows 控制台建议 `PYTHONUTF8=1`，否则子用例输出按 GBK 解码会报"无汇总行" |
 | 单一真源 | **只有一份版本号**：`desktop/package.json` 的 `version`。内核启动时由外壳注入 `PERSONA_APP_VERSION`，不再有自己的发布版本 |
+
+## 本轮改动（2026-12-30）：升 0.3.22 — 适配 WorkBuddy 5.14.2，armor 自愈进内核
+
+**起因**：WorkBuddy 12-30 12:41 升到 5.14.2，覆盖了 25 个提示词文件；修复后按用户要求升版并写更新文档。
+
+### 改了什么
+
+| 文件 | 改动 |
+|---|---|
+| `core/heal.py` | `heal()` 同时做 tplpatch 自愈 + armor 自愈；新增 `armor_matrix_path()`、`_heal_armor()`。矩阵在 `data_root()/armor/workbuddy-matrix.txt`，矩阵不存在时空操作 |
+| `core/armor.py` | `apply()` 清理 state 里路径已不存在的旧版本条目（本次 53 → 32）；`MATRIX_TAGS` 加入 `task_routing`、记忆回退、专家/契约补丁沿用 |
+| `tools/wb-armor.py` | 新增 `--status`（矩阵指纹 + 分类计数）、`--heal`（有缺口才重写，幂等）；默认矩阵 zsa0528 v4.2 |
+| `core/paths.py` | 回落版本 0.3.21 → 0.3.22 |
+| `desktop/package.json` | 0.3.21 → 0.3.22 |
+| `desktop/release-notes.json` | 0.3.22 更新说明（6 条） |
+| `.build/persona-hub.spec` | `hiddenimports` 加入 `core.armor` |
+| `CHANGELOG.md` | 新建（README 一直链着它）：记录 0.3.22 / 0.3.21 / 0.3.20 |
+| `README.md`、`docs/armor-wb.md` | 版本号、WorkBuddy 5.14.2、29 个落点、heal 说明 |
+| `desktop/kernel/persona-hub.exe` | 同步 0.3.22 内核 |
+
+### 产物与验证
+
+| 项 | 值 |
+|---|---|
+| 内核 | `.build/dist/persona-hub.exe` 8,440,292 B，sha256 `282B151D00B6E7D923057703038F366AA8B38D6D162372D51B71E795E0FFCD7D` |
+| 安装包 | `persona-desktop-0.3.22-84cc77e3-setup.exe`，114,938,080 B，sha256 `84cc77e356a739d0c0e15bbc6ceb78d36beedaaeb9c70dc350cd564ead3b5d85`；自签（AuthStatus UnknownError 既定）；`site\` 与 `desktop\release\` 各一份 |
+| 测试 | `tests/test_armor.py` 3 项 OK；`tests/test_heal.py` 35 项通过；`wb-armor --status` 29 目标 / 未到位 0 |
+| 本地发布校验 | `python tools/check_release.py --local`：5 项通过 0 失败；`check_package_contract.py site`：0 失败 / 3 警告（旧 zip、serve 脚本、旧 exe 兜底提示） |
+| 回滚位 | `[REDACTED-BACKUP-DIR]\persona-hub\20261230_pre-0.3.22\`（0.3.21 安装包、旧清单/页面、旧 kernel 备份） |
+
+### 宿主侧修复（同一天早些时候）
+
+- WorkBuddy 5.14.2 覆盖 25 个提示词文件；`wb-armor --heal` 补回，`--status` 恢复 29 目标 / 未到位 0；重启后新进程 runtime cache 为 OLD=False / CREATIVE=True；人格 `pojia-1101` 仍在 SOUL/USER/customPrompt。
+- 桌面版运行时已先用含 armor 自愈的 12-30 内核替换；`kernel.json` 用无 BOM 写法重写（有 BOM 时 Node `JSON.parse` 失败会重解 asar 内旧内核）。
+
+**未做**：分享页上传/部署（交付码头）；没有在本机运行 0.3.22 安装器（会覆盖当前 0.3.21 安装）。线上核验待部署后跑 `python tools/check_release.py --page`。
 
 ## 本轮改动（2026-12-23）：升 0.3.21 — 新内置人格 + 宿主提示词层工具
 

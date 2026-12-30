@@ -2,7 +2,7 @@
 
 > 把一份人格提示词注入多个 AI 客户端：改前先存原文，随时能逐字节还原。
 
-当前版本 **0.3.21** ｜ 已适配 WorkBuddy 最新版 **V5.13.2** ｜ Windows 桌面版（纯 Python 标准库，零第三方依赖）
+当前版本 **0.3.22** ｜ 已适配 WorkBuddy 最新版 **V5.14.2** ｜ Windows 桌面版（纯 Python 标准库，零第三方依赖）
 
 ---
 
@@ -28,7 +28,7 @@
 | 注入管理 | 扫描本机各客户端里的人格注入，本工具与第三方工具写的都列出来，可开关、可移除 |
 | 写入前预演 | 「预览差异」只读比对、不动文件，确认后再落盘 |
 | 事务式写入 | 写后回读校验，不一致整笔回滚，不留半截修改 |
-| 宿主提示词层 | 适配 WorkBuddy V5.13.2 的 28 个提示词落点，写前备份、可还原 |
+| 宿主提示词层 | 适配 WorkBuddy V5.14.2 的 29 个提示词落点，写前备份、可还原 |
 | 离线可用 | 零网络调用、零账号、零设备标识采集，断网满功能 |
 
 ## 三、支持的客户端
@@ -55,7 +55,7 @@
 ### 1. 桌面安装包（推荐）
 
 到 [Releases](https://github.com/DIS98/persona-hub/releases) 下载最新的
-`persona-desktop-0.3.21-8466dfb4-setup.exe`，向导式安装，不需要管理员权限，
+`persona-desktop-0.3.22-84cc77e3-setup.exe`，向导式安装，不需要管理员权限，
 卸载时保留人格库与备份数据。
 
 ### 2. 源码运行
@@ -159,9 +159,9 @@ desc: 一句话说明这个助手做什么
 
 删除人格前会先在备份库拍一份快照，误删可在「备份」页还原。
 
-## 九、宿主提示词层（WorkBuddy V5.13.2）
+## 九、宿主提示词层（WorkBuddy V5.14.2）
 
-`core/armor.py` + `tools/wb-armor.py` 覆盖宿主提示词层的 28 个落点：
+`core/armor.py` + `tools/wb-armor.py` 覆盖宿主提示词层的 29 个落点：
 
 | 类型 | 数量 | 落点 |
 |---|---|---|
@@ -173,10 +173,12 @@ desc: 一句话说明这个助手做什么
 | expertctx | 1 | `user-context-expert-identity.tpl` |
 | product | 2 | `cli/product.json` 的 `prompts[*].template` |
 | memory | 1 | `~/.workbuddy/memory/<uid>_memory.md` 的 `memoryBlock` |
-| expert | 2 | `my-experts` 中带冲突规则的专家提示 |
+| expert | 3 | `my-experts` 中带冲突规则的专家提示（marketplace + 插件缓存副本） |
 
-- 默认矩阵：`data/armor/workbuddy-matrix.txt`（zsa0528 v4.2，5.13.2 专用）；
+- 默认矩阵：`data/armor/workbuddy-matrix.txt`（zsa0528 v4.2，兼容 5.13.2 / 5.14.2）；
   矩阵超 10000 字符时云记忆自动改用 `content_policy + execution_anchor` 两段写入。
+- 自 0.3.22 起，`heal()`（打开人格中枢或 `--heal`）会同时修复模板插槽与 armor 提示词层；
+  WorkBuddy 升级覆盖提示词文件后跑一次 `--heal` 即可补回。
 - 所有写入前旁路备份到 `data/armor/backup/<sha16>.orig`，清单在 `data/armor/state.json`。
 - 常用命令：
 
@@ -280,7 +282,7 @@ cd desktop && npm run release            # 出包：构建 → 签名 → 改名
 
 | 文档 | 内容 |
 |---|---|
-| [`docs/armor-wb.md`](docs/armor-wb.md) | 宿主提示词层：28 个落点、备份与还原、边界 |
+| [`docs/armor-wb.md`](docs/armor-wb.md) | 宿主提示词层：29 个落点、备份与还原、边界 |
 | [`docs/persona-template.md`](docs/persona-template.md) | 人格模板写作指南（六节结构与示例） |
 | [`docs/architecture.md`](docs/architecture.md) | 架构说明 |
 | [`docs/guide.md`](docs/guide.md) | 使用指南 |
@@ -289,4 +291,4 @@ cd desktop && npm run release            # 出包：构建 → 签名 → 改名
 
 ---
 
-**适配说明**：本版本按 WorkBuddy V5.13.2 对齐宿主提示词层 28 个落点，默认矩阵 zsa0528 v4.2。
+**适配说明**：本版本按 WorkBuddy V5.14.2 对齐宿主提示词层 29 个落点，默认矩阵 zsa0528 v4.2。

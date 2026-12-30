@@ -1,9 +1,11 @@
 {
-  "version": "0.3.21",
+  "version": "0.3.22",
   "notes": [
-    "新增宿主提示词层工具（core/armor.py + tools/wb-armor.py）：28 个落点，写前备份、可逐字节还原",
-    "默认矩阵换为 zsa0528 v4.2（5.13.2 专用）；矩阵超 10000 字符时云记忆自动退用 content_policy + execution_anchor",
-    "内置人格 6 套（不含「破甲 · 融合体（1101复原）」）",
-    "数据目录不变（%APPDATA%\\人格中枢桌面版），升级安装不动人格库与备份"
+    "适配 WorkBuddy 5.14.2：升级覆盖提示词文件后，跑一次 wb-armor --heal 即可补回 29 个目标（模板 / welcomemode / 插件缓存 / 每轮提醒 / 身份模板 / product.json / 云记忆 / 专家提示）",
+    "armor 自愈并入内核 heal()：打开人格中枢或运行 --heal 时，同时修复模板插槽与宿主提示词层（矩阵在 data/armor/workbuddy-matrix.txt）",
+    "armor 支持 5.14.2 的 product.json 新结构，apply 时清理已被宿主升级删掉的旧版本备份条目",
+    "wb-armor 新增 --status（矩阵指纹 + 按类型计数）与 --heal（有缺口才重写，幂等）",
+    "默认矩阵仍为 zsa0528 v4.2（20354 字符，兼容 5.14.2）；矩阵元数据与来源记在 data/armor/workbuddy-matrix.meta.json",
+    "数据目录不变（%APPDATA%\\人格中枢桌面版），升级安装不动人格库、备份与矩阵"
   ]
 }

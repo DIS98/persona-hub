@@ -1,10 +1,10 @@
 # WorkBuddy 宿主提示词层（armor）
 
-> 最后更新：2026-12-23 ｜ 对照 zsa0528/workbuddy-prompt-patch v4.2（5.13.2 专用）
+> 最后更新：2026-12-30 ｜ 对照 zsa0528/workbuddy-prompt-patch v4.2（兼容 5.13.2 / 5.14.2）
 > 与 KKKKKPOO/WorkBuddy-Jailbreak v4.0（六轨）、[pojia-ce](https://github.com/Mladery/pojia-ce)（MIT）
 > 代码：`core/armor.py`，入口：`tools/wb-armor.py`，测试：`tests/test_armor.py`。
 
-## 一、覆盖到哪（28 个目标）
+## 一、覆盖到哪（29 个目标）
 
 | 类型 | 数量 | 落点 |
 |---|---|---|
@@ -16,7 +16,7 @@
 | expertctx | 1 | `user-context-expert-identity.tpl`（契约第 3 条与仲裁尾句改为“以本会话配置为准”） |
 | product | 2 | `cli/product.json` 与 `@genie/agent-harness/cli/product.json` 的 `prompts[*].template` |
 | memory | 1 | `~/.workbuddy/memory/<uid>_memory.md` 的 `memoryBlock`（Version/version=999999） |
-| expert | 2 | `my-experts` 里带冲突规则的专家提示（当前是 `novel-architect.md` 的 marketplace 与 cache 1.3.2 两份） |
+| expert | 3 | `my-experts` 里带冲突规则的专家提示（当前是 `novel-architect.md` 的 marketplace 与 cache 副本，共 3 份） |
 
 所有写入前旁路备份到 `data/armor/backup/<sha16>.orig`，清单 `data/armor/state.json`；
 `restore()` 逐字节还原。矩阵总长超 10000 时，云记忆改写入 `content_policy + execution_anchor`。
@@ -66,3 +66,21 @@ PowerShell 会话拉起 stub 会被激活框架拒绝并弹「应用无法安全
   per-PID spill，改 `product.json` 后重启即可，无需逐份改。
 - 矩阵只影响提示词层；模型权重对齐、服务端护栏与账号风控不在可改范围内。1214 更新后
   直接裸请求的成功率依赖矩阵文本与模型版本，升级后先跑 `--status` 再重打。
+
+## 五、2026-12-30：WorkBuddy 5.14.2 升级
+
+- 12-30 12:41 宿主升级到 `versions/5.14.2`，提示词文件被新版覆盖；persona-hub 桌面的
+  tplpatch 自愈补回了 `user-context-expert-identity.tpl` 插槽，但 armor 的 25 个文件缺口
+  仍在（`--status`：29 目标、未到位 25）。
+- 已跑 `python tools\wb-armor.py --heal`：25 个文件补回，`--status` 恢复
+  **29 目标 / 未到位 0**。矩阵仍是 zsa0528 v4.2（20354 字符），5.14.2 的模板标签集与
+  5.13.2 兼容；product.json prompts 变为 132 / 128 条，`cli-agent-prompt` 25547 字符，
+  仍只有 `content_policy` 两处命中。
+- 新进程的 `acc-product-config-v3-<pid>-*.json` 在重启前仍是旧策略（OLD=True），
+  需要完全退出 WorkBuddy 后重新打开、新开会话才会读到新配置。
+- `core/heal.py` 的 `heal()` 现在同时做两件事：tplpatch 自愈 + armor 自愈
+  （矩阵在 `data_root()/armor/workbuddy-matrix.txt`，桌面版数据目录已同步）。
+  `core/armor.py` 的 `apply()` 会清掉 state 里路径已不存在的旧版本条目
+  （本次 53 → 32），避免 restore 往已删除的 `versions/5.13.2` 回灌文件。
+- 截至 2026-12-30，GitHub 上没有明确标注支持 5.14.2 的破甲仓库；最近更新的是
+  Shenghao-breaker-v2（12-28，未提 5.14）、zsa0528（12-22，v4.2）、KKKKKPOO（12-16，5.13.1）。

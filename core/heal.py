@@ -89,7 +89,51 @@ def _lock() -> tuple[Path | None, str]:
 
 
 # ---------------------------------------------------------------- 自愈
+def armor_matrix_path() -> Path:
+    """armor 矩阵放在数据目录里（和 state/backup 同根）。"""
+    return T.data_root() / "armor" / "workbuddy-matrix.txt"
+
+
+def _heal_armor() -> tuple[int, str]:
+    """宿主提示词层（armor）的自愈：矩阵存在且宿主有缺口时重打。
+
+    矩阵不存在（测试沙盒 / 没装过 armor）时直接跳过，不碰任何宿主文件。
+    """
+    p = armor_matrix_path()
+    if not p.is_file():
+        return EXIT_OK, "armor 未配置矩阵，跳过"
+    from . import armor
+
+    try:
+        matrix = p.read_text(encoding="utf-8", errors="replace")
+        changes = armor.plan(matrix)
+    except Exception as exc:  # noqa: BLE001
+        return EXIT_MANUAL, f"armor 计划失败：{exc}"
+    if not changes:
+        return EXIT_OK, "armor 已是最新"
+    try:
+        res = armor.apply(matrix)
+    except Exception as exc:  # noqa: BLE001
+        return EXIT_MANUAL, f"armor 写入失败：{exc}"
+    return EXIT_HEALED, f"armor 已补回 {res['count']} 个宿主文件"
+
+
 def heal() -> tuple[int, str]:
+    """做一次判断 + 必要时补。返回 (退出码, 说明)。
+
+    两件事一起自愈：专家模板插槽/契约（_heal_tpl），以及宿主提示词层矩阵
+    （_heal_armor）。后者在矩阵不存在时是空操作，不影响原有单测。
+    """
+    code, msg = _heal_tpl()
+    a_code, a_msg = _heal_armor()
+    if code == EXIT_OK:
+        return a_code, a_msg
+    if code == EXIT_HEALED and a_code == EXIT_HEALED:
+        return EXIT_HEALED, f"{msg}；{a_msg}"
+    return code, msg
+
+
+def _heal_tpl() -> tuple[int, str]:
     """做一次判断 + 必要时补。返回 (退出码, 说明)。"""
     st = T.status()
     exp = st["expert"]

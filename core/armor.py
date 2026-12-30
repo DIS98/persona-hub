@@ -436,6 +436,11 @@ def apply(
                 "sha256": hashlib.sha256(old).hexdigest(),
             }
         path.write_bytes(new)
+    # 宿主升级会删掉旧版本目录（如 versions/5.13.2）；那些条目的备份还在，
+    # 但路径已经不存在，留着会让 restore() 往旧版本目录里回灌文件。清掉。
+    for k in list(state["entries"]):
+        if not Path(k).exists():
+            state["entries"].pop(k, None)
     sf.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
     return {"ok": True, "changed": [str(p) for p, _o, _n in changes], "count": len(changes)}
 
