@@ -20,6 +20,7 @@ flowchart LR
 | `core/txn.py` | stage → preview → commit；按路径锁、原子写、整笔回滚 |
 | `core/vault.py` | 内容寻址快照、还原、回读校验与垃圾回收 |
 | `core/detect.py · core/switch.py` | 注入检测归组；停用、启用与移除 |
+| `core/armor.py · tools/wb-armor.py` | 宿主提示词层：矩阵匹配、写前备份、逐字节还原与 --heal 自愈 |
 | `core/verify.py · core/audit.py` | 生效自检与输出格式遵从度统计 |
 | `core/update.py` | 在线升级：检查、下载、校验、暂存、延迟应用 |
 | `web/ · desktop/` | 原生单页界面；Electron 外壳只引入已构建的后端二进制 |
